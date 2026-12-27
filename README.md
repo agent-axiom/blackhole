@@ -9,7 +9,13 @@ Source for the **Axiom Spacetime** research microsite: an animated introduction,
 
 This public repository contains the website and selected frozen research artifacts. The original [research repository](https://github.com/agent-axiom/teleport-research) remains private. Publishing this site does not publish that repository or its full development history.
 
-## Research status
+## Negative-mode experiment · 27 December 2026
+
+[Interactive phase map](https://blackhole.kosarevsky.dev/stability/) · [Model and proof outline](site/stability/MODEL.md) · [Reproduction](site/stability/NOTES.md)
+
+The map distinguishes zero, one and infinitely many negative eigenvalues of a two-parameter operator on the line. It is a research draft. Neither the variable coefficients nor the small-flux stress test describe an experimental device. The 186 solver outputs are illustrative; the count rests on an analytic argument. This page is separate from the frozen transmission manuscripts.
+
+## Earlier research status
 
 As of **22 October 2026**, the first manuscript is *Positive Factorization and a Zero-Energy Resonance of the Schwinger-Coupled Wormhole Mouth*. Its arXiv submission is awaiting `gr-qc` endorsement; there is no announced arXiv identifier. The manuscript has not undergone independent human peer review, and its AI assistance is disclosed.
 
