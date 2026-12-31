@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resonance Lab · Axiom Spacetime</title>
+  <meta name="description" content="Send a classical wave packet through a three-field model. Compare two calculated waveforms and see when a local change suppresses reflection.">
+  <link rel="canonical" href="https://blackhole.kosarevsky.dev/resonance/">
+  <meta name="theme-color" content="#0c211e">
+  <meta property="og:title" content="Resonance Lab · Axiom Spacetime">
+  <meta property="og:description" content="One incoming pulse, two calculations. How much can a local change improve transmission?">
+  <meta property="og:url" content="https://blackhole.kosarevsky.dev/resonance/">
+  <meta property="og:image" content="https://blackhole.kosarevsky.dev/social.svg">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="stylesheet" href="lab.css">
+  <script defer src="data.js"></script>
+  <script defer src="lab.js"></script>
+</head>
+<body>
+<a class="skip" href="#packet">Skip to experiment</a>
+<nav class="wrap" aria-label="Main">
+  <a href="../" class="brand"><svg viewBox="0 0 36 36" width="33" height="33" fill="none" stroke="#abe8ce" stroke-width="1.6" aria-hidden="true"><path d="M4 29 18 5l14 24M9 23h18M18 5v26"/><ellipse cx="18" cy="22" rx="15" ry="5"/></svg>AXIOM <span>SPACETIME</span></a>
+  <div class="links"><a href="#frequency">Spectrum</a><a href="#threshold">Threshold</a><a href="#data">Code &amp; data ↓</a></div>
+</nav>
+<main>
+<div class="wrap">
+  <header>
+    <div><div class="tag">Spectral experiments &nbsp; / &nbsp; 03</div>
+      <h1>Resonance <em>Lab</em></h1></div>
+    <p class="lead">One pulse, two calculations. Change the equation in a narrow region and watch how much of the wave travels on and how much comes back.</p>
+  </header>
+  <noscript><p class="notice">Enable JavaScript to play the pulse or <a href="experiment.zip">download the calculations</a>.</p></noscript>
+  <p id="notice" class="notice" hidden>The waveform data could not be loaded. Reload the page or <a href="experiment.zip">download the calculations</a>.</p>
+  <section class="instrument" id="packet" aria-label="Wave packet comparison">
+    <figure class="stage">
+      <div class="line"><h2 class="tag">Wave packet</h2><span class="mono" id="clock">t = −260</span></div>
+      <canvas id="wave" role="img" aria-label="Two calculated wave packets on equal scales: the selected control above and the original model below. The shaded strip marks the local change."></canvas>
+      <div class="transport">
+        <button id="play" type="button" class="primary"><span aria-hidden="true">▶</span> Play</button>
+        <button id="restart" type="button" aria-label="Restart pulse" title="Restart pulse"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 4v7h7"/><path d="M3 11a9 9 0 1 1 2 7"/></svg></button>
+        <input type="range" id="time" aria-label="Packet time" min="0" max="1000" value="0">
+      </div>
+      <div class="milestones" aria-label="Jump to time">
+        <button type="button" data-time="0.11">Incoming</button>
+        <button type="button" data-time="0.5">At the mouth</button>
+        <button type="button" data-time="0.93">Outgoing</button>
+      </div>
+      <figcaption>Both traces show the same field projection at the same scale. The shaded strip marks the control region, |x − 1| &lt; 10. Position and time are dimensionless.</figcaption>
+    </figure>
+    <div class="panel">
+      <div aria-live="polite" aria-atomic="true">
+        <div class="tag">Neutral packet transmission</div>
+        <div id="packetT" class="big">—</div>
+        <div class="line delta"><span id="packetGain"></span><span>vs. baseline</span></div>
+        <div class="line base"><span>Baseline</span><span id="baseT" class="mono">—</span></div>
+      </div>
+      <div>
+        <div class="line"><span class="label" id="strengthLabel">Control strength</span><output id="strength"></output></div>
+        <div id="strengths" class="choices" role="group" aria-labelledby="strengthLabel"></div>
+        <p class="help">0 is the baseline. 1× matches the two ends in the low-frequency limit.</p>
+      </div>
+      <div>
+        <div class="label" id="centerLabel">Pulse center k₀</div>
+        <div id="centers" class="choices" role="group" aria-labelledby="centerLabel"></div>
+        <button type="button" id="tune" aria-pressed="false" hidden>Tune for this pulse</button>
+        <p class="help" id="tuneHint" hidden>Use a numerical fit for the selected pulse.</p>
+      </div>
+    </div>
+  </section>
+  <div class="aside">
+    <p><strong>Try this:</strong> jump to <a href="#packet" id="outgoing">Outgoing</a>. Look to the left of the strip for a reflected pulse. Switch strengths to compare it with the lower trace.</p>
+    <p>The percentage measures the packet’s total transmitted energy in the neutral channel. It stays fixed during playback. Gains are in percentage points (pp).</p>
+  </div>
+</div>
+<div class="paper">
+  <div class="wrap">
+    <section id="frequency">
+      <div class="tag">01 &nbsp; / &nbsp; Finite frequency</div>
+      <h2>Which frequencies <em>get through?</em></h2>
+      <p class="lead">A pulse mixes frequencies. Choose a single frequency below to inspect the neutral transmission and see where the rest of the incoming flux goes.</p>
+      <div class="experiment">
+        <figure>
+          <div class="line"><div class="legend"><span id="spectrumLabel" class="green"></span><span class="orange">Baseline</span></div><span class="label">T<sub>nn</sub> (%)</span></div>
+          <svg id="spectrum" class="chart" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Selected and baseline neutral transmission at computed positive frequencies on a logarithmic axis."></svg>
+          <div class="line"><label for="frequencySlider">Frequency k</label><output for="frequencySlider" id="k"></output></div>
+          <input id="frequencySlider" type="range" min="0" max="1" step="1" value="0">
+          <figcaption>Drag the cursor or use the arrow keys on the slider. Points are numerical solutions. Lines connect samples on a logarithmic frequency axis.</figcaption>
+        </figure>
+        <div class="panel">
+          <div><div class="tag">Neutral transmission</div>
+            <div id="finite" class="big">—</div>
+            <div id="finiteDelta" class="delta"></div>
+          </div>
+          <div>
+            <div class="line"><span class="label" id="otherLabel">Control strength</span><a href="#packet" class="small">View pulse ↑</a></div>
+            <div id="other" class="choices" role="group" aria-labelledby="otherLabel"></div>
+          </div>
+          <div class="ledger">
+            <div class="line"><span>Neutral, transmitted</span><output id="tn"></output></div>
+            <div class="line"><span>Other transmitted channels</span><output id="tc"></output></div>
+            <div class="line"><span>All reflected channels</span><output id="r"></output></div>
+          </div>
+        </div>
+      </div>
+      <details><summary>Inspect the frequency samples</summary>
+        <table><caption>Fractions of incident flux, in percent. Totals may differ from 100 due to rounding.</caption>
+        <thead><tr><th scope="col">k</th><th scope="col">Baseline<br>T<sub>nn</sub></th><th scope="col">Selected<br>T<sub>nn</sub></th><th scope="col">Total<br>transmitted</th><th scope="col">Total<br>reflected</th></tr></thead>
+        <tbody id="values"></tbody></table>
+      </details>
+    </section>
+    <section id="threshold">
+      <div class="tag">02 &nbsp; / &nbsp; Exact limit</div>
+      <h2>Match the ends. <em>Suppress reflection.</em></h2>
+      <p class="lead">As k approaches zero, only the mismatch between the two ends of the resonant profile matters. This slider explores the analytic formula independently of the packet controls.</p>
+      <div class="experiment">
+        <figure>
+          <div class="line"><span class="label">Limiting transmission (%)</span><span class="label">k → 0</span></div>
+          <svg id="limit" class="chart" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Analytic limiting transmission peaks at one times the matching strength, with a highlighted region above 99 percent."></svg>
+          <div class="line"><label for="matchSlider">Strength s / s<sub>★</sub></label><output id="match" for="matchSlider"></output></div>
+          <input type="range" id="matchSlider" min="-1" max="3" value="1" step="0.01">
+          <div class="quick"><button type="button" data-ratio="0">Baseline</button><button type="button" data-ratio="1">Match</button><button type="button" data-ratio="2">Double</button></div>
+        </figure>
+        <div class="panel">
+          <div>
+            <div class="tag">Threshold transmission</div><div id="exact" class="big">—</div>
+            <div class="formula">T₀ = sech²(s − s<sub>★</sub>)</div>
+          </div>
+          <div class="ledger">
+            <div class="line"><span>Control s</span><output id="control"></output></div>
+            <div class="line"><span>Mismatch s − s<sub>★</sub></span><output id="mismatch"></output></div>
+          </div>
+          <p class="help">The shaded band gives at least 99% in the limit: <strong id="window"></strong>. Perfect matching at the threshold does not imply perfect transmission for a finite pulse.</p>
+        </div>
+      </div>
+    </section>
+    <section id="barrier">
+      <div class="tag">03 &nbsp; / &nbsp; Sensitivity</div>
+      <h2>Still stable. <em>Almost opaque.</em></h2>
+      <p class="lead">Keep the step matched and add a separate positive barrier to the third field. Lower the frequency. A fixed barrier blocks almost everything. A barrier that shrinks in proportion to frequency lets about half through.</p>
+      <div class="experiment">
+        <figure aria-label="Neutral transmission with three barriers">
+          <div class="bar-measure"><div class="line"><span>Matched, no barrier</span><output id="bareVal"></output></div><div class="channel"><i id="bareBar"></i></div></div>
+          <div class="bar-measure"><div class="line"><span>Fixed · τ = 0.0412</span><output id="fixedVal"></output></div><div class="channel"><i id="fixedBar"></i></div></div>
+          <div class="bar-measure"><div class="line"><span>Variable · τ = 412k</span><output id="scaledVal"></output></div><div class="channel"><i id="scaledBar"></i></div></div>
+          <figcaption class="help">Neutral transmission at five computed frequencies. The last row changes the barrier as well as the frequency.</figcaption>
+        </figure>
+        <div class="panel">
+          <div><div class="line"><label for="barrierSlider">Frequency k</label><output id="barrierK" for="barrierSlider"></output></div>
+          <input type="range" id="barrierSlider" min="0" max="4" step="1" value="1">
+          <div class="quick"><button type="button" data-dec="0">Lowest</button><button type="button" data-dec="2">Equal barriers</button><button type="button" data-dec="4">Highest</button></div></div>
+          <p class="help" id="barrierHint" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+<section class="wrap resources" id="data">
+  <div>
+    <div class="tag">Research notes</div><h2>Inside the calculation</h2>
+    <p>The model describes classical waves at one extremal wormhole mouth, with ℓ = 2 and M = 100. We change a first-order factor from Q to Q − g′I. A smooth step g rises or falls from 0 to s. The resulting operator remains nonnegative for every strength shown.</p>
+    <p>The bounded zero mode is multiplied by e<sup>g</sup>. Its endpoint norms become equal at s<sub>★</sub> = ½ log(206/106). The finite-frequency calculations test what survives away from that limit.</p>
+    <p>Each trace combines discrete frequencies with Gaussian amplitude weights of width σ = 0.015. The animation shows less than one period. It projects the real wave onto the local normalized zero-mode direction. The energy calculation weights the squared amplitudes by k².</p>
+    <p class="small">This control is a mathematical deformation of the <a href="https://arxiv.org/html/2610.09847v2">source model</a>. The results do not establish a physical mechanism, traversability or quantum information transfer. AI-assisted research draft, pending independent review.</p>
+  </div>
+  <div class="actions">
+    <a href="experiment.zip" download class="button primary">Download experiment <span>↓</span></a>
+    <a href="https://github.com/agent-axiom/blackhole/blob/main/site/resonance/METHODS.md" class="button">Read the methods <span>↗</span></a>
+    <a href="../detection/" class="button">Explore finite intervals <span>→</span></a>
+  </div>
+</section>
+</main>
+<footer class="wrap"><span>© 2026 Dmitry Kosarevsky</span><a href="../">← Axiom Spacetime</a></footer>
+</body>
+</html>

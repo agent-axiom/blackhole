@@ -9,6 +9,12 @@ Source for the **Axiom Spacetime** research microsite: an animated introduction,
 
 This public repository contains the website and selected frozen research artifacts. The original [research repository](https://github.com/agent-axiom/teleport-research) remains private. Publishing this site does not publish that repository or its full development history.
 
+## Resonance Lab · 31 December 2026
+
+[Interactive laboratory](https://blackhole.kosarevsky.dev/resonance/) · [Model & reproduction](site/resonance/METHODS.md) · [Download](https://blackhole.kosarevsky.dev/resonance/experiment.zip)
+
+Compare a classically scattered pulse with a locally controlled one, using complex wave fields computed before playback. The page separates a pulse-specific numerical setting, an analytic zero-frequency match, and the failure of that match under an independent positive barrier. The bundle includes the Python solvers, eight CSV tables, playback data generator and a second-method cross-check. These are model calculations for review, not a physical implementation.
+
 ## Finite-interval experiment · 31 December 2026
 
 [Move the walls](https://blackhole.kosarevsky.dev/detection/) · [Methods and bounds](site/detection/METHODS.md) · [Code and data](site/detection/) · [Download ZIP](https://blackhole.kosarevsky.dev/detection/experiment.zip)
