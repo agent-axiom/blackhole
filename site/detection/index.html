@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://blackhole.kosarevsky.dev/detection/">
+<meta name="theme-color" content="#0c211e">
+<meta property="og:title" content="How far can a negative mode hide?">
+<meta property="og:description" content="Move the walls one step apart and watch the computed energy change sign. A numerical experiment by Dmitry Kosarevsky.">
+<meta property="og:url" content="https://blackhole.kosarevsky.dev/detection/">
+<meta property="og:image" content="https://blackhole.kosarevsky.dev/social.svg">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<title>How far can a negative mode hide? · Axiom Spacetime</title>
+<meta name="description" content="Vary the size of a Dirichlet box and watch a hidden negative mode appear. Explore 195 computed radii and compare two parameter families against one scaling curve.">
+<style>
+:root{--bg:#0c211e;--deep:#081c19;--ink:#102b26;--paper:#f4f4e9;--line:#34524a;--mint:#abe8ce;--gold:#f4cd8b;--red:#ffac9b;--sub:#b0c6bd;--serif:Georgia,serif;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:18px}
+body{margin:0;background:var(--bg);color:var(--paper);font:16px/1.55 Inter,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{width:min(1160px,91%);margin:auto}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:4px}
+a:hover{color:var(--gold)}
+h1,h2,h3,p,figure{margin:0}
+h1,h2,h3,.big{font:normal clamp(2.6rem,5.2vw,4.7rem)/1.04 var(--serif);letter-spacing:-.045em;text-wrap:balance}
+h1 em,.tag,.brand span{color:var(--mint)}
+h2{font-size:clamp(2rem,4vw,3.55rem)}
+h3{font-size:clamp(1.7rem,2.7vw,2.1rem);letter-spacing:-.03em}
+p{max-width:70ch;text-wrap:pretty}
+button,.button{color:inherit;background:none;border:1px solid #54766b;padding:9px 14px;cursor:pointer;font:inherit;font-size:14px;line-height:1.35;border-radius:6px;transition:background .16s,border-color .16s,color .16s}
+button:hover,.button:hover{border-color:var(--mint);background:#25443c}
+button[aria-pressed=true],.button.primary{color:var(--deep);background:var(--mint);border-color:var(--mint)}
+button:disabled{opacity:.42;cursor:default}
+button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #65b3ff;outline-offset:3px}
+.skip{position:absolute;top:-100px;left:8px;z-index:2;background:var(--paper);color:var(--deep);padding:10px}
+.skip:focus{top:8px}
+nav,footer,.row,.group,.brand{display:flex;align-items:center;justify-content:space-between;gap:14px}
+nav,footer{padding:22px 0;border-bottom:1px solid var(--line);font-size:14px}
+nav a,.button{text-decoration:none}
+.brand{font-weight:bold;letter-spacing:.1em;gap:11px}
+.brand span{font-weight:400}
+.group{justify-content:flex-start;gap:8px;flex-wrap:wrap}
+.tag,label,.kicker,.num,.key{font:12px/1.5 var(--mono);letter-spacing:.065em;text-transform:uppercase}
+.num{font-size:15px;letter-spacing:0;text-transform:none;font-variant-numeric:tabular-nums}
+header{padding:clamp(34px,4vw,52px) 0 30px}
+.tag{margin-bottom:16px}
+.lede{margin-top:16px;font-size:18px;color:var(--sub);max-width:77ch}
+.lab,.compare{display:grid;grid-template-columns:1.75fr 1fr;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--deep)}
+.plot,.panel{padding:clamp(16px,2.3vw,28px);min-width:0}
+.plot{display:flex;flex-direction:column;justify-content:space-between;gap:16px}
+.plot .tag{margin:0}
+.chart{width:100%;height:auto;display:block;overflow:visible;font:15px var(--mono);font-variant-numeric:tabular-nums}
+#radiusPlot{touch-action:pan-y;cursor:crosshair}
+#cursorGlow{transform-box:fill-box;transform-origin:center;animation:pulse 2.8s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.26;transform:scale(.75)}50%{opacity:.06;transform:scale(1.35)}}
+@keyframes reveal{from{opacity:.3}to{opacity:1}}
+.reveal{animation:reveal .32s ease-out}
+.small,figcaption,.muted,.key{font-size:14px;color:var(--sub)}
+.key{letter-spacing:0;text-transform:none;font-size:13px;gap:14px}
+.key span{display:inline-flex;align-items:center;gap:7px}
+.line,.dot,.band{display:inline-block;width:19px;border-top:2px solid currentColor}
+.dot{width:9px;height:9px;border-radius:50%;border:0;background:currentColor}
+.band{height:12px;background:#f4cd8b28;border:1px dashed var(--gold)}
+.panel{display:flex;flex-direction:column;gap:20px;justify-content:center;background:#122e29;border-left:1px solid var(--line)}
+#sign{color:var(--tone);margin:7px 0 9px}
+.metrics{border-block:1px solid #3c574f;padding:14px 0;display:grid;gap:6px;color:#d0ded7;font-size:14px}
+.metrics .num{color:var(--paper)}
+#energy{font-size:19px;color:var(--tone)}
+#radius{font:normal 29px/1 var(--serif);color:var(--mint);font-variant-numeric:tabular-nums}
+.step{font-size:20px;line-height:1;padding:8px;min-width:37px}
+input[type=range]{margin:0;min-width:40px;width:100%;height:38px;accent-color:var(--mint);cursor:pointer}
+.range{gap:10px;margin:10px 0 6px}
+.jumps{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.jumps button{padding:9px 2px;font:14px/1.45 var(--mono)}
+.refs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:28px;padding:35px 0 46px}
+.refs .kicker{color:var(--mint)}
+.refs h3{margin:8px 0 10px}
+.refs p{font-size:15px;color:var(--sub)}
+.refs article+article{border-left:1px solid var(--line);padding-left:28px}
+.paper{background:var(--paper);color:var(--ink);padding:clamp(42px,5vw,70px) 0}
+.paper .tag{color:#226047}
+.paper .lede,.paper .small,.paper .key,.paper figcaption{color:#405c50}
+.paper button{border-color:#99ada1}
+.paper button:hover{background:#d9e7da}
+.paper button[aria-pressed=true]{color:var(--paper);background:var(--ink);border-color:var(--ink)}
+.compare{background:#fafaf2;border-color:#cddacf;margin-top:30px}
+.compare .panel{background:#e8eee1;border-color:#cddacf}
+.compare .row{flex-wrap:wrap}
+.compare button{font:15px/1.4 var(--mono);min-width:49px}
+.compare .kicker{margin-bottom:8px}
+.big{font-size:clamp(2.2rem,3.3vw,3.05rem)}
+#gap{color:#8f4129}
+.gapBlock{border-top:1px solid #bdd0c0;padding-top:18px}
+details{border-block:1px solid #c5d2c4;margin-top:26px}
+summary{cursor:pointer;font-weight:600;padding:16px 0}
+.correction{margin:0 0 42px;border-color:var(--line)}.correction p{max-width:80ch;color:var(--sub)}.correction strong{color:var(--mint)}
+details p{font-size:15px;margin-bottom:16px}
+table{width:100%;font-size:14px;font-variant-numeric:tabular-nums;border-collapse:collapse;margin-bottom:20px}
+th,td{text-align:right;border-top:1px solid #cddacf;padding:10px 4px}
+th:first-child,td:first-child{text-align:left}
+tr.focus{background:#deebdc}
+.resources{padding:54px 0;display:grid;grid-template-columns:1.4fr 1fr;gap:32px;align-items:center}
+.resources p{margin-top:16px;color:var(--sub)}
+.resources .group{justify-content:flex-end}
+footer{border-top:1px solid var(--line);border-bottom:0;color:var(--sub);flex-wrap:wrap}
+@media(max-width:980px){
+.lab,.compare{grid-template-columns:1.55fr 1fr}
+.refs{gap:18px}.refs article+article{padding-left:18px}
+.refs h3{font-size:25px}.chart{font-size:17px}
+}
+@media(max-width:810px){
+.lab,.compare,.resources{grid-template-columns:1fr}
+.panel{border-left:0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:18px 26px}
+#sampleControls,.gapBlock{grid-column:1/-1}
+.metrics{align-self:center}.jumps{grid-template-columns:repeat(6,1fr)}
+.resources .group{justify-content:flex-start}
+.refs{grid-template-columns:1fr;gap:24px}
+.refs article+article{border-left:0;border-top:1px solid var(--line);padding:20px 0 0}
+}
+@media(max-width:560px){
+nav{padding:16px 0;font-size:13px}.brand span{display:none}
+.lede{font-size:16px}.panel{display:flex;gap:16px}.jumps{grid-template-columns:repeat(3,1fr)}
+.plot{gap:15px}.plot .row{gap:8px;flex-wrap:wrap}
+.plot .tag{font-size:11px}.plot button{font-size:13px;padding:8px 10px}
+.chart{font-size:18px}.key{font-size:12px;gap:10px}.small,figcaption{font-size:13px}
+.resources{padding:40px 0;gap:22px}table{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){
+html{scroll-behavior:auto}*,#cursorGlow{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#experiment">Skip to experiment</a>
+<nav class="wrap" aria-label="Main"><a href="../" class="brand"><svg viewBox="0 0 36 36" width="33" height="33" fill="none" stroke="#abe8ce" stroke-width="1.6" aria-hidden="true"><path d="M4 29 18 5l14 24M9 23h18M18 5v26"/><ellipse cx="18" cy="22" rx="15" ry="5"/></svg>AXIOM <span>SPACETIME</span></a><a href="#data">Code &amp; data ↓</a></nav>
+<main>
+<div class="wrap">
+<header>
+<div class="tag">Spectral experiments &nbsp; / &nbsp; Finite boxes</div>
+<h1>How far can a negative mode <em>hide?</em></h1>
+<p class="lede">For the first experiment, the three-field operator has one negative mode on the full line. Confine it between two walls and the lowest energy can turn positive. Move the walls apart to see when the mode reappears.</p>
+</header>
+<noscript><p>Enable JavaScript for the plots, or <a href="experiment.zip">download the numerical data</a>. The analytic interval and numerical crossing are listed below.</p></noscript>
+<section class="lab" id="experiment" aria-label="Vary the box half-width">
+<figure class="plot">
+<div class="row"><div class="tag">01 / Scaled energy R²λ₁</div>
+<div class="group"><button id="zoom" type="button" aria-pressed="false">Zoom to zero</button><button id="play" type="button" aria-pressed="false">▶ Sweep</button></div></div>
+<svg id="radiusPlot" class="chart" viewBox="0 0 650 334" role="img" aria-label="The scaled lowest energy falls below zero between sampled half-widths 17,783 and 17,784.">
+<defs>
+<linearGradient id="tintUp" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#abe8ce" stop-opacity=".29"/><stop offset="1" stop-color="#abe8ce" stop-opacity=".03"/></linearGradient>
+<linearGradient id="tintDown" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#ffac9b" stop-opacity=".04"/><stop offset="1" stop-color="#ffac9b" stop-opacity=".24"/></linearGradient>
+</defs>
+<g id="scene"></g><g id="marker" pointer-events="none">
+<path id="guide" stroke="#ecf1de" opacity=".8" stroke-dasharray="3 5"/>
+<circle id="cursorGlow" r="16" fill="currentColor" opacity=".2"/>
+<circle r="6.5" stroke="#081c19" stroke-width="2.5" fill="currentColor"/>
+</g></svg>
+<div class="group key"><span><i class="line" style="color:var(--mint)"></i>Positive</span><span><i class="line" style="color:var(--red)"></i>Negative</span><span id="legend"><i class="band"></i>Proven bracket</span></div>
+<figcaption id="caption">Select a point or drag across the plot. Each reading comes from a computed box, with one sample per unit near the crossing.</figcaption>
+</figure>
+<div class="panel" style="--tone:var(--mint)" id="readout">
+<div><div class="kicker">Finite box &nbsp; |x − 1| &lt; R</div>
+<h3 id="sign">Mode hidden</h3>
+<p class="small" id="why">The lowest computed energy is positive. The box misses the full-line mode.</p></div>
+<div class="metrics">
+<div class="row"><span>Scaled R²λ₁</span><output id="energy" class="num" for="slider"></output></div>
+<div class="row"><span>Lowest λ₁</span><output id="lowest" class="num" for="slider"></output></div>
+</div>
+<div id="sampleControls">
+<div class="row"><label for="slider">Half-width R</label><output id="radius" for="slider">8,121</output></div>
+<div class="row range"><button class="step" id="prev" aria-label="Previous sampled radius">−</button><input id="slider" type="range" min="0" max="194" step="1" aria-describedby="sample"><button class="step" id="next" aria-label="Next sampled radius">+</button></div>
+<p class="small" id="sample"></p>
+<div class="jumps" role="group" aria-label="Jump to a computed radius" style="margin-top:12px">
+<button data-r="8121">8,121</button><button data-r="17740">17,740</button><button data-r="17783">17,783</button><button data-r="17784">17,784</button><button data-r="17800">17,800</button><button data-r="22046">22,046</button>
+</div>
+</div>
+</div>
+</section>
+<div class="refs">
+<article><div class="kicker">Leading estimate</div><h3>R ≈ 17,741.67</h3><p>Balancing the leading terms gives C/d, with C = 15.9675 and d = 0.0009. The numerical crossing is about 42 units farther out.</p></article>
+<article><div class="kicker">Analytic bounds</div><h3>17,740 &lt; R<sub>★</sub> &lt; 17,800</h3><p>A lower bound on the quadratic form and a trial field enclose the first zero independently of the numerical plot. <a href="https://github.com/agent-axiom/blackhole/blob/main/site/detection/METHODS.md#a-sign-check-independent-of-the-mesh">See the argument</a>.</p></article>
+<article><div class="kicker">Numerical crossing</div><h3>R<sub>★</sub> ≈ 17,783.41</h3><p>Two finite element formulations locate the zero inside that interval. Compare 17,783 with 17,784 to see the sign change in a single step.</p></article>
+</div>
+<details class="correction">
+<summary>Why does the leading estimate miss by 42?</summary>
+<p>The attraction decays slowly on the left. Its first moment grows like log R, so the first correction to the critical deficit is logarithmic: <strong>d<sub>R</sub> = C/R + D log(R)/R² + O(R⁻²)</strong>. In this example D = 87.87.</p>
+<p>The two-term estimate C/d + (D/C) log(C/d) puts the crossing at <strong>17,795.51</strong>. It overshoots by about 12. Neither estimate guarantees the sign. Only the analytic bounds above give a guaranteed interval within this model.</p>
+</details>
+</div>
+<section class="paper" id="crossover" aria-labelledby="crossoverTitle">
+<div class="wrap">
+<div class="tag">02 / The crossover</div>
+<h2 id="crossoverTitle">Two parameter choices, one curve</h2>
+<p class="lede">Now change the operator as the box grows. At each point, set the deficit to d = γC/R. Increase T to expand the box and watch the six computed energies approach the same limiting curve for both values of q.</p>
+<div class="compare">
+<figure class="plot">
+<div class="row"><div class="kicker">Scaled energy R²λ₁</div><div class="group key"><span><i class="line" style="color:#176247"></i>Limit</span><span><i class="dot" style="color:#b24b2a"></i>Finite box</span></div></div>
+<svg id="crossPlot" viewBox="0 0 650 334" role="img" class="chart" aria-label="Finite box values and the scalar limit as a function of gamma. Exact readings follow in the table.">
+<g id="crossAxes"></g><g id="points"></g>
+</svg>
+<figcaption>At γ = 1 the limiting energy is zero. A finite box still gives <strong id="atOne"></strong>. The line is calculated independently of the plotted points.</figcaption>
+</figure>
+<div class="panel">
+<div><div class="kicker" id="qLabel">Parameter q</div>
+<div class="group" role="group" aria-labelledby="qLabel"><button data-q="20" aria-pressed="true">20</button><button data-q="3" aria-pressed="false">3</button><span class="num" id="constant"></span></div></div>
+<div><div class="kicker" id="tLabel">Logarithmic half-width T</div>
+<div class="group" role="group" aria-labelledby="tLabel"><button data-t="6" aria-pressed="true">6</button><button data-t="8" aria-pressed="false">8</button><button data-t="10" aria-pressed="false">10</button><button data-t="12" aria-pressed="false">12</button></div>
+<div class="small" style="margin-top:10px">R = 2(T + sinh T) ≈ <strong id="boxSize"></strong></div></div>
+<div class="gapBlock" aria-live="polite">
+<div class="kicker">Largest absolute gap</div>
+<div class="big" id="gap"></div>
+<p class="small" id="gapInfo"></p>
+</div>
+</div>
+</div>
+<details><summary>Inspect all six values and the limiting equation</summary>
+<table aria-label="Crossover readings for selected q and T"><thead><tr><th scope="col">γ</th><th scope="col">Finite box</th><th scope="col">Limit</th><th scope="col">Difference</th></tr></thead><tbody id="rows"></tbody></table>
+<p>For 0 ≤ γ &lt; 1, the limiting value is θ², where θ cot θ = γ and 0 &lt; θ ≤ π/2. For γ &gt; 1 it is −η², where η coth η = γ and η &gt; 0. The branches meet at zero for γ = 1.</p>
+<p>The gap is the maximum absolute difference across the six displayed samples. It measures the finite box discrepancy from the limiting curve, not the numerical discretization error.</p>
+</details>
+</div>
+</section>
+<section class="wrap resources" id="data">
+<div>
+<div class="tag">Methods &amp; reproduction</div>
+<h2>Behind the plots</h2>
+<p>Both experiments use ℓ = 2, M = 6 and a = 1. The first fixes q = 20 and b = 0.99. The second includes q = 3 as a mathematical test outside the large-flux regime. All lengths are dimensionless coordinate half-widths.</p>
+<p>The plots use quadratic finite elements, 32 elements per unit of logarithmic coordinate and eight quadrature nodes per element. The sign of a Ritz value estimates the box spectrum. The analytic bracket is a separate result.</p>
+<p class="small">This fixed-background calculation concerns a single extremal mouth. It does not establish stability or traversability of a complete wormhole. Research in progress · AI-assisted · Not peer reviewed.</p>
+</div>
+<div class="group"><a class="button primary" href="experiment.zip" download>Download experiment ↓</a><a class="button" href="https://github.com/agent-axiom/blackhole/blob/main/site/detection/METHODS.md">Read methods ↗</a><a class="button" href="../stability/">Explore the mode count →</a></div>
+</section>
+</main>
+<footer class="wrap"><span>© 2026 Dmitry Kosarevsky</span><a href="../">← Axiom Spacetime</a></footer>
+<script>
+'use strict';
+// Measured values only: sweep.csv [R, scaled, lowest]; crossover.csv
+// at order 8 [q, T, R, gamma, scaled_energy, limit, difference].
+const sweep = [[3000,2.12348586931,2.35942874368e-7],[3082,2.11347536912,2.2250097688e-7],[3166,2.10320724625,2.09826457422e-7],[3253,2.09255756246,1.97746719216e-7],[3342,2.08164693861,1.86377800001e-7],[3433,2.07047382429,1.75679925058e-7],[3527,2.05891350738,1.65511122258e-7],[3624,2.04696368803,1.55859672946e-7],[3723,2.03474549075,1.46799312702e-7],[3825,2.02213335906,1.38212370221e-7],[3929,2.00924871589,1.30157632923e-7],[4037,1.99584111242,1.22464007069e-7],[4147,1.98215607262,1.15257654283e-7],[4261,1.9679419053,1.08389997252e-7],[4377,1.9534450082,1.01964289321e-7],[4497,1.93841235484,9.58518267403e-8],[4620,1.92296558683,9.00922765141e-8],[4747,1.90697532851,8.46265450816e-8],[4876,1.89068997677,7.95230315925e-8],[5010,1.87372678351,7.46501720516e-8],[5147,1.8563341884,7.0072534605e-8],[5288,1.83838090869,6.57434678084e-8],[5432,1.81998979652,6.16807194383e-8],[5581,1.80090019777,5.78183376145e-8],[5734,1.78123419107,5.41758389846e-8],[5890,1.76111535258,5.07641610792e-8],[6052,1.74015032416,4.75104263862e-8],[6217,1.71872066997,4.44675871867e-8],[6387,1.69656044152,4.15887152158e-8],[6562,1.67366173302,3.88682720963e-8],[6741,1.6501480051,3.63140129764e-8],[6926,1.6257480857,3.38913038304e-8],[7115,1.60071701303,3.16202101511e-8],[7310,1.57478084647,2.94703551808e-8],[7510,1.54806234904,2.74478653236e-8],[7715,1.52055181066,2.5546379643e-8],[7926,1.49210408092,2.37514967161e-8],[8121,1.46569369885,2.22241008826e-8],[8143,1.46270680913,2.20591316973e-8],[8366,1.43234723764,2.04650398357e-8],[8595,1.40101211692,1.89648813222e-8],[8830,1.3686877347,1.75542778557e-8],[9072,1.33522122671,1.62235968162e-8],[9320,1.3007350145,1.497466124e-8],[9575,1.26507359438,1.37987016819e-8],[9837,1.22821868811,1.26925931218e-8],[10106,1.19015140804,1.16531577865e-8],[10382,1.15085210534,1.06772022044e-8],[10666,1.11015670724,9.75845645367e-9],[10958,1.06804128385,8.89458004774e-9],[11258,1.02448105279,8.08316496415e-9],[11566,0.979450234854,7.32176859361e-9],[11882,0.932922116149,6.60794306889e-9],[12207,0.884720054609,5.93728618115e-9],[12541,0.834812038115,5.30791998412e-9],[12884,0.783164657146,4.71793168412e-9],[13237,0.72959090567,4.16389983889e-9],[13599,0.674204703162,3.64567399356e-9],[13971,0.616813642129,3.16008660623e-9],[14353,0.557374934648,2.70559049621e-9],[14746,0.495686340436,2.27959918031e-9],[15149,0.431856410497,1.88179122696e-9],[15563,0.365676421059,1.50976837111e-9],[15989,0.296929531554,1.16147746517e-9],[16426,0.225717924658,8.36570241056e-10],[16876,0.151651557123,5.32485566692e-10],[17337,0.0749929145883,2.49501025123e-10],[17730,0.00901163105656,2.86672432688e-11],[17731,0.00884297689731,2.81275581233e-11],[17732,0.00867434903499,2.75880781699e-11],[17733,0.00850569547881,2.70486380156e-11],[17734,0.00833705739717,2.65093685606e-11],[17735,0.00816840296494,2.59701685742e-11],[17736,0.0079997535032,2.54311058228e-11],[17737,0.00783110510855,2.48921678627e-11],[17738,0.00766244204221,2.43533046399e-11],[17739,0.00749376022926,2.38145031897e-11],[17740,0.00732508890895,2.32758564107e-11],[17741,0.00715643981638,2.27374015456e-11],[17742,0.00698774381491,2.21989189039e-11],[17743,0.00681906178888,2.16606019031e-11],[17744,0.00665039667203,2.11224598153e-11],[17745,0.00648168969909,2.05843059672e-11],[17746,0.00631298500494,2.0046280519e-11],[17747,0.00614430924205,1.95084680605e-11],[17748,0.00597561106222,1.89707055153e-11],[17749,0.00580689717035,1.84330141604e-11],[17750,0.0056381981191,1.78954909553e-11],[17751,0.00546948947452,1.73580583094e-11],[17752,0.00530077158016,1.68207172924e-11],[17753,0.00513204350767,1.62834649382e-11],[17754,0.00496332185285,1.57463538779e-11],[17755,0.00479460152212,1.52093679162e-11],[17756,0.00462586375462,1.46724475147e-11],[17757,0.00445716501963,1.41357717523e-11],[17758,0.00428840565191,1.35990245066e-11],[17759,0.00411966342386,1.30624524095e-11],[17760,0.00395092597629,1.25260162283e-11],[17761,0.00378216712975,1.19896329374e-11],[17762,0.00361341930831,1.14534053033e-11],[17763,0.00344464824638,1.09172246845e-11],[17764,0.00327588285426,1.03811826915e-11],[17765,0.00310716631961,9.84541613268e-12],[17766,0.00293837600017,9.3095363627e-12],[17767,0.00276962058367,8.77388774215e-12],[17768,0.00260081293748,8.23819420656e-12],[17769,0.00243205278226,7.7027716155e-12],[17770,0.00226327344044,7.16740873089e-12],[17771,0.00209446494869,6.63207399414e-12],[17772,0.00192566971331,6.09690166935e-12],[17773,0.00175691555596,5.5619797887e-12],[17774,0.00158807673362,5.02691024984e-12],[17775,0.00141926970053,4.49206169645e-12],[17776,0.00125047010471,3.95735699751e-12],[17777,0.00108165931632,3.42273716351e-12],[17778,0.000912844080258,2.88822351665e-12],[17779,0.000744034460535,2.35384787008e-12],[17780,0.000575231108744,1.81961224852e-12],[17781,0.000406392860103,1.28538641412e-12],[17782,0.000237545677319,7.51252482337e-13],[17783,0.0000687329507052,2.17347641347e-13],[17784,-0.000100096834192,-3.16491056926e-13],[17785,-0.000268925592618,-8.50206449835e-13],[17786,-0.000437768506135,-1.38384655986e-12],[17787,-0.000606638151442,-1.91745115449e-12],[17788,-0.000775474821015,-2.4508315343e-12],[17789,-0.000944354049768,-2.98422646054e-12],[17790,-0.00111319400819,-3.51737736015e-12],[17791,-0.00128205074038,-4.05046136886e-12],[17792,-0.00145091914171,-4.58346237359e-12],[17793,-0.00161980932035,-5.1164123204e-12],[17794,-0.00178866454134,-5.64913203059e-12],[17795,-0.00195756230459,-6.18186631186e-12],[17796,-0.00212640549049,-6.71430848564e-12],[17797,-0.00229532590538,-7.24687478343e-12],[17798,-0.00246419335877,-7.77915415803e-12],[17799,-0.00263307818991,-8.3113687234e-12],[17800,-0.00280198037298,-8.84351840987e-12],[17801,-0.00297090407257,-9.37561637184e-12],[17802,-0.00313981410927,-9.90755160954e-12],[17803,-0.00330869825104,-1.04392855744e-11],[17804,-0.00347763224888,-1.09710572995e-11],[17805,-0.00364652349242,-1.15025746325e-11],[17806,-0.00381545883533,-1.2034111589e-11],[17807,-0.00398437490573,-1.25654682973e-11],[17808,-0.00415330376574,-1.30967459106e-11],[17809,-0.00432224852034,-1.36279542354e-11],[17810,-0.00449116933133,-1.41589676901e-11],[17812,-0.00482902867961,-1.52206924883e-11],[18299,-0.0875559564386,-2.61475488011e-10],[18800,-0.173608639505,-4.91196920282e-10],[19314,-0.262902702214,-7.04775171348e-10],[19842,-0.355702736909,-9.03475367177e-10],[20385,-0.452285711618,-1.088407276e-9],[20943,-0.552760109179,-1.26025639094e-9],[21516,-0.657239232732,-1.41971250856e-9],[22046,-0.755065891286,-1.55355003863e-9],[22104,-0.765841238734,-1.56746194055e-9],[22709,-0.879065832673,-1.70461136524e-9],[23330,-0.99686564963,-1.83150097243e-9],[23968,-1.1195760907,-1.94890209835e-9],[24624,-1.24754970584,-2.05750383401e-9],[25298,-1.3809579564,-2.15778455461e-9],[25990,-1.51997960314,-2.25022114366e-9],[26701,-1.66500663078,-2.33539805326e-9],[27431,-1.81624312839,-2.41374120256e-9],[28181,-1.97411419256,-2.48576157803e-9],[28952,-2.13906755479,-2.55192179004e-9],[29744,-2.31135639298,-2.6125714138e-9],[30558,-2.49146781523,-2.66812042955e-9],[31394,-2.67968878431,-2.71888632683e-9],[32253,-2.87654987453,-2.76523264431e-9],[33135,-3.08237531586,-2.80744701308e-9],[34042,-3.29798311564,-2.84589120261e-9],[34973,-3.52350845659,-2.88077634596e-9],[35930,-3.75983110813,-2.91241931374e-9],[36912,-4.00712310205,-2.94101696809e-9],[37922,-4.26659145658,-2.96687050867e-9],[38960,-4.53872927868,-2.99017346194e-9],[40025,-4.82378001147,-3.01109745913e-9],[41120,-5.12308898673,-3.02988180811e-9],[42245,-5.43724637898,-3.04669081877e-9],[43401,-5.76715399467,-3.06169606298e-9],[44588,-6.11346769765,-3.07504614221e-9],[45808,-6.47747183006,-3.08690220941e-9],[47061,-6.85991321067,-3.09739304371e-9],[48349,-7.26219797912,-3.10665546899e-9],[49671,-7.68484908247,-3.1147954821e-9],[51030,-8.12971339633,-3.12193673978e-9],[52426,-8.59774428362,-3.1281752655e-9],[53860,-9.09027559048,-3.13360572371e-9],[55334,-9.60906392639,-3.13831802445e-9],[56847,-10.1548752172,-3.14238570284e-9],[58402,-10.729972136,-3.14588725727e-9],[60000,-11.3359978484,-3.14888829122e-9]];
+const crossover = [[20,6,415.426314741,0,2.49293017984,2.46740110027,0.0255290795629],[20,6,415.426314741,0.5,1.41904069787,1.35853287646,0.0605078214124],[20,6,415.426314741,1,0.15415766839,0,0.15415766839],[20,6,415.426314741,1.5,-1.32762168276,-1.65853046175,0.330908778995],[20,6,415.426314741,2,-3.04939168406,-3.6672558245,0.617864140437],[20,6,415.426314741,3,-7.28032525899,-8.90846146186,1.62813620286],[20,8,2996.95765158,0,2.47259697398,2.46740110027,0.00519587370878],[20,8,2996.95765158,0.5,1.37011720841,1.35853287646,0.0115843319497],[20,8,2996.95765158,1,0.0319432004782,0,0.0319432004782],[20,8,2996.95765158,1.5,-1.58545022325,-1.65853046175,0.0730802384988],[20,8,2996.95765158,2,-3.52422653955,-3.6672558245,0.143029284942],[20,8,2996.95765158,3,-8.50518777468,-8.90846146186,0.403273687173],[20,10,22046.4657494,0,2.46833013544,2.46740110027,0.00092903516745],[20,10,22046.4657494,0.5,1.36055817773,1.35853287646,0.00202530127182],[20,10,22046.4657494,1,0.00583107295954,0,0.00583107295954],[20,10,22046.4657494,1.5,-1.64477138689,-1.65853046175,0.0137590748585],[20,10,22046.4657494,2,-3.63973374101,-3.6672558245,0.0275220834833],[20,10,22046.4657494,3,-8.82840701965,-8.90846146186,0.0800544422071],[20,12,162778.791413,0,2.46755702333,2.46740110027,0.000155923059507],[20,12,162778.791413,0.5,1.35886876084,1.35853287646,0.000335884374894],[20,12,162778.791413,1,0.000992461634144,0,0.000992461634144],[20,12,162778.791413,1.5,-1.65614802326,-1.65853046175,0.00238243849091],[20,12,162778.791413,2,-3.66243445885,-3.6672558245,0.00482136564463],[20,12,162778.791413,3,-8.89420933343,-8.90846146186,0.0142521284299],[3,6,415.426314741,0,2.51939304468,2.46740110027,0.0519919444064],[3,6,415.426314741,0.5,1.43282002384,1.35853287646,0.0742871473822],[3,6,415.426314741,1,0.148851173958,0,0.148851173958],[3,6,415.426314741,1.5,-1.36078358445,-1.65853046175,0.297746877304],[3,6,415.426314741,2,-3.12166073468,-3.6672558245,0.545595089819],[3,6,415.426314741,3,-7.47355311957,-8.90846146186,1.43490834229],[3,8,2996.95765158,0,2.47787951739,2.46740110027,0.0104784171143],[3,8,2996.95765158,0.5,1.37292372694,1.35853287646,0.0143908504768],[3,8,2996.95765158,1,0.0302530997237,0,0.0302530997237],[3,8,2996.95765158,1.5,-1.59459372867,-1.65853046175,0.0639367330774],[3,8,2996.95765158,2,-3.54487657794,-3.6672558245,0.122379246554],[3,8,2996.95765158,3,-8.56558018674,-8.90846146186,0.342881275118],[3,10,22046.4657494,0,2.46927126371,2.46740110027,0.00187016343707],[3,10,22046.4657494,0.5,1.36106278636,1.35853287646,0.00252990989576],[3,10,22046.4657494,1,0.00546338512106,0,0.00546338512106],[3,10,22046.4657494,1.5,-1.64666916568,-1.65853046175,0.0118612960674],[3,10,22046.4657494,2,-3.64409028474,-3.6672558245,0.0231655397584],[3,10,22046.4657494,3,-8.84166165381,-8.90846146186,0.0667998080432],[3,12,162778.791413,0,2.46771492355,2.46740110027,0.000313823275033],[3,12,162778.791413,0.5,1.35895384885,1.35853287646,0.000420972390645],[3,12,162778.791413,1,0.00092404270541,0,0.00092404270541],[3,12,162778.791413,1.5,-1.65649360169,-1.65853046175,0.00203686006482],[3,12,162778.791413,2,-3.66323408592,-3.6672558245,0.00402173858056],[3,12,162778.791413,3,-8.89668789907,-8.90846146186,0.0117735627888]];
+
+const el = id => document.getElementById(id);
+const all = selector => [...document.querySelectorAll(selector)];
+const fmt = (v, places=0) => v.toLocaleString('en-US',{maximumFractionDigits:places});
+const signed = (v,places=6) => (v<0?'−':v>0?'+':'')+Math.abs(v).toFixed(places);
+const pressed = (b,flag) => b.setAttribute('aria-pressed',String(flag));
+const zen = '#abe8ce', rose = '#ffac9b', gold = '#f4cd8b';
+const narrow = matchMedia('(max-width:560px)');
+const motion = matchMedia('(prefers-reduced-motion:reduce)');
+const text = (x,y,label,color,anchor='middle') =>
+  '<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" fill="'+color+'">'+label+'</text>';
+const line = (x1,y1,x2,y2,stroke,dash='',width=1) =>
+  '<path d="M'+x1+' '+y1+' L'+x2+' '+y2+'" fill="none" stroke="'+stroke+'" stroke-width="'+width+'"'+(dash?' stroke-dasharray="'+dash+'"':'')+'/>';
+const path = (points,x,y) => points.map(([a,b],i) =>
+  (i?'L':'M')+x(a).toFixed(3)+' '+y(b).toFixed(3)).join(' ');
+const left=82, topY=16, base=264;
+let right, width, zoomed=false, data=sweep, index=sweep.findIndex(r=>r[0]===8121), X,Y, timer=null;
+const slider=el('slider'), plot=el('radiusPlot');
+function axes(xt,yt,x,y,label,light=false){
+  const grid=light?'#d5e0d5':'#23413b', tone=light?'#486057':'#b0c6bd';
+  let s='';
+  xt.forEach(([v,l])=>{
+    const pos=x(v);
+    s+=line(pos,topY,pos,base,grid,'2 5')+text(pos,base+27,l,tone);
+  });
+  yt.forEach(([v,l])=>{
+    const pos=y(v);
+    s+=line(left,pos,right,pos,v===0?(light?'#809e90':'#86a99c'):grid,'',v===0?1.5:1);
+    s+=text(left-10,pos+5,l,tone,'end');
+  });
+  return s+text((left+right)/2,base+62,label,tone);
+}
+function graph(){
+  const xmin=data[0][0],xmax=data[data.length-1][0];
+  const scale=zoomed?r=>r:Math.log;
+  X=r=>left+(right-left)*(scale(r)-scale(xmin))/(scale(xmax)-scale(xmin));
+  Y=v=>topY+(base-topY)*(zoomed?(.010-v)/.016:(4-v)/16);
+  const xt=zoomed?[17740,17760,17780,17800].map(r=>[r,String(r)]):
+    [3,6,12,24,60].map(k=>[k*1000,k+'k']);
+  const yt=zoomed?[.010,.006,.002,0,-.002,-.006].map(v=>[v,v===0?'0':v.toFixed(3).replace('-','−')]):
+    [4,0,-4,-8,-12].map(v=>[v,String(v).replace('-','−')]);
+  const zero=Y(0), stroke=path(data,X,Y);
+  let s='<defs><clipPath id="upper"><rect width="'+width+'" height="'+zero+'"/></clipPath>'+
+    '<clipPath id="lower"><rect y="'+zero+'" width="'+width+'" height="'+(334-zero)+'"/></clipPath></defs>';
+  s+=axes(xt,yt,X,Y,zoomed?'Half-width R · linear':'Half-width R · log scale');
+  const a=X(17740),b=X(17800);
+  if(zoomed){
+    s+='<rect x="'+a+'" y="'+topY+'" width="'+(b-a)+'" height="'+(base-topY)+'" fill="'+gold+'" fill-opacity=".08"/>';
+    s+=line(a,topY,a,base,gold,'5 6')+line(b,topY,b,base,gold,'5 6');
+    s+=text((a+b)/2,topY+21,'Proven bracket',gold);
+  }else{
+    s+=line(X(17783.41),zero,X(17783.41),base,'#88a99a','5 6');
+    s+=text(X(17783.41)-12,base-13,'R★ ≈ 17,783',zen,'end');
+  }
+  for(const [clip,fill,color] of [['upper','tintUp',zen],['lower','tintDown',rose]]){
+    s+='<g clip-path="url(#'+clip+')"><path d="'+stroke+' L'+right+' '+zero+' L'+left+' '+zero+'Z" fill="url(#'+fill+')"/>'+
+      '<path d="'+stroke+'" stroke="'+color+'" stroke-width="3.1" fill="none" stroke-linejoin="round"/></g>';
+  }
+  const stride=zoomed?5:1;
+  data.forEach(([r,v],i)=>{
+    if(i%stride || (!zoomed && r>=17730 && r<=17810))return;
+    s+='<circle cx="'+X(r)+'" cy="'+Y(v)+'" r="2" fill="'+(v>0?zen:rose)+'"/>';
+  });
+  el('scene').innerHTML='<g class="reveal">'+s+'</g>';
+  el('legend').hidden=!zoomed;
+  el('legend').style.display=zoomed?'inline-flex':'none';
+  el('zoom').textContent=zoomed?'Full range':'Zoom to zero';
+  pressed(el('zoom'),zoomed);
+  slider.max=data.length-1;
+}
+function show(i){
+  index=Math.max(0,Math.min(i,data.length-1));
+  const [radius,v,raw]=data[index], negative=v<0, color=negative?rose:zen;
+  const x=X(radius), y=Y(v);
+  el('marker').setAttribute('transform','translate('+x+' '+y+')');
+  el('marker').setAttribute('color',color);
+  el('guide').setAttribute('d','M0 '+(topY-y)+' V'+(base-y));
+  el('readout').style.setProperty('--tone',color);
+  el('sign').textContent=negative?'Mode detected':'Mode hidden';
+  el('why').textContent=negative?'The lowest computed energy is negative. The box now captures the mode.':'The lowest computed energy is positive. The box misses the full-line mode.';
+  el('energy').textContent=signed(v,Math.abs(v)<.01?8:6);
+  const [mantissa,exponent]=Math.abs(raw).toExponential(4).split('e');
+  el('lowest').innerHTML=(negative?'−':'+')+mantissa+' × 10<sup>'+exponent.replace('-','−')+'</sup>';
+  el('radius').textContent=fmt(radius);
+  slider.value=index;
+  slider.setAttribute('aria-valuetext','R = '+fmt(radius)+', '+el('sign').textContent);
+  el('sample').textContent='Sample '+(index+1)+' of '+data.length+' · '+(zoomed?'unit spacing':'uneven spacing');
+  el('prev').disabled=index===0;
+  el('next').disabled=index===data.length-1;
+  all('[data-r]').forEach(b=>pressed(b,+b.dataset.r===radius));
+}
+function stop(){
+  clearInterval(timer);timer=null;
+  el('play').textContent='▶ Sweep';pressed(el('play'),false);
+}
+function setView(zoom,radius){
+  stop();
+  zoomed=zoom;
+  data=zoom?sweep.filter(([r])=>r>=17730 && r<=17810):sweep;
+  graph();
+  let i=data.findIndex(([r])=>r===radius);
+  if(i<0)i=data.findIndex(([r])=>r===17783);
+  show(i);
+}
+el('zoom').onclick=()=>setView(!zoomed,data[index][0]);
+el('play').onclick=()=>{
+  if(timer!==null){stop();return;}
+  if(index===data.length-1)show(0);
+  el('play').textContent='Ⅱ Pause';pressed(el('play'),true);
+  timer=setInterval(()=>{
+    show(index+1);
+    if(index===data.length-1)stop();
+  },zoomed?90:48);
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+el('prev').onclick=()=>{stop();show(index-1)};
+el('next').onclick=()=>{stop();show(index+1)};
+slider.oninput=()=>{stop();show(+slider.value)};
+all('[data-r]').forEach(button=>button.onclick=()=>{
+  const r=+button.dataset.r;
+  setView(r>=17730 && r<=17810,r);
+});
+function pick(e){
+  const bounds=plot.getBoundingClientRect();
+  const x=(e.clientX-bounds.left)/bounds.width*width;
+  let best=0;
+  for(let i=1;i<data.length;i++){
+    if(Math.abs(X(data[i][0])-x)<Math.abs(X(data[best][0])-x))best=i;
+  }
+  stop();show(best);
+}
+plot.onpointerdown=e=>{
+  if(!e.isPrimary || e.button!==0)return;
+  plot.setPointerCapture(e.pointerId);pick(e);
+};
+plot.onpointermove=e=>{if(plot.hasPointerCapture(e.pointerId))pick(e)};
+
+// The scalar comparison solves its own root equation; it does not fit the samples.
+function limit(gamma){
+  if(gamma===1)return 0;
+  if(gamma===0)return Math.PI**2/4;
+  const positive=gamma<1;
+  let a=0,b=positive?Math.PI/2:gamma+1;
+  for(let i=0;i<55;i++){
+    const u=(a+b)/2;
+    if(positive ? u/Math.tan(u)>gamma : u/Math.tanh(u)<gamma)a=u;
+    else b=u;
+  }
+  return (positive?1:-1)*((a+b)/2)**2;
+}
+let q=20,t=6;
+const gx=g=>left+(right-left)*g/3, gy=y=>topY+(base-topY)*(3-y)/13;
+function comparison(){
+  const xt=Array.from({length:7},(_,i)=>[i/2,i/2]);
+  const yt=[3,0,-3,-6,-9].map(v=>[v,String(v).replace('-','−')]);
+  const values=Array.from({length:151},(_,i)=>[i/50,limit(i/50)]);
+  el('crossAxes').innerHTML=axes(xt,yt,gx,gy,'γ = Rd / C',true)+
+    line(gx(1),gy(0),gx(1),base,'#819d89','5 6')+
+    '<path d="'+path(values,gx,gy)+'" fill="none" stroke="#176247" stroke-width="3"/>';
+  el('points').innerHTML='';
+  compare();
+}
+function compare(){
+  const series=crossover.filter(row=>row[0]===q && row[1]===t);
+  const max=series.reduce((a,b)=>Math.abs(a[6])>Math.abs(b[6])?a:b);
+  all('[data-q]').forEach(b=>pressed(b,+b.dataset.q===q));
+  all('[data-t]').forEach(b=>pressed(b,+b.dataset.t===t));
+  el('boxSize').textContent=fmt(series[0][2],2);
+  el('constant').textContent='C = '+(q===20?'15.9675':'24');
+  el('gap').textContent=Math.abs(max[6]).toFixed(5);
+  el('gapInfo').textContent='At γ = '+max[3]+' across six samples, q = '+q+', T = '+t+'.';
+  el('atOne').textContent=signed(series.find(r=>r[3]===1)[4]);
+  el('rows').innerHTML=series.map(([,,,g,v,l,diff])=>
+    '<tr'+(g===1?' class="focus"':'')+'><th scope="row">'+g+'</th><td>'+signed(v)+'</td><td>'+signed(l)+'</td><td>'+signed(diff)+'</td></tr>').join('');
+  const old=all('#points circle').map(c=>c.getAttribute('cy'));
+  el('points').innerHTML=series.map(([,,,g,v,l],i)=>{
+    const x=gx(g),y=gy(v);
+    const transition=old.length&&!motion.matches?
+      '<animate attributeName="cy" from="'+old[i]+'" to="'+y+'" dur=".38s" calcMode="spline" keySplines=".23 .7 .28 1" values="'+old[i]+';'+y+'"/>':'';
+    return line(x,gy(l),x,y,'#b24b2a','',1.8)+'<circle cx="'+x+'" cy="'+y+'" r="6.3" fill="#b24b2a" stroke="#fafaf2" stroke-width="2"><title>γ = '+g+' · '+signed(v)+'</title>'+transition+'</circle>';
+  }).join('');
+}
+all('[data-q]').forEach(b=>b.onclick=()=>{q=+b.dataset.q;compare()});
+all('[data-t]').forEach(b=>b.onclick=()=>{t=+b.dataset.t;compare()});
+function resize(){
+  width=narrow.matches?452:650;
+  right=width-24;
+  [plot,el('crossPlot')].forEach(svg=>svg.setAttribute('viewBox','0 0 '+width+' 334'));
+  graph();show(index);comparison();
+}
+narrow.addEventListener('change',resize);
+resize();
+</script>
+</body>
+</html>
+

@@ -9,6 +9,12 @@ Source for the **Axiom Spacetime** research microsite: an animated introduction,
 
 This public repository contains the website and selected frozen research artifacts. The original [research repository](https://github.com/agent-axiom/teleport-research) remains private. Publishing this site does not publish that repository or its full development history.
 
+## Finite-interval experiment · 31 December 2026
+
+[Move the walls](https://blackhole.kosarevsky.dev/detection/) · [Methods and bounds](site/detection/METHODS.md) · [Code and data](site/detection/) · [Download ZIP](https://blackhole.kosarevsky.dev/detection/experiment.zip)
+
+At fixed coefficients, 195 saved finite-element solves show when a negative mode becomes visible in a Dirichlet box. Two analytic inequalities bracket the crossing; the numerical estimate is labeled separately. The second plot compares 48 fine-grid energies with a common limiting curve. The page is self-contained and the scripts can reproduce the archived data. This is a reduced-model research draft pending independent review.
+
 ## Negative-mode experiment · 27 December 2026
 
 [Interactive phase map](https://blackhole.kosarevsky.dev/stability/) · [Model and proof outline](site/stability/MODEL.md) · [Reproduction](site/stability/NOTES.md)
