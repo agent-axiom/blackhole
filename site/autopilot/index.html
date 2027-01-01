@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resonance Autopilot · Axiom Spacetime</title>
+  <meta name="description" content="Search for a smooth profile passing a band of waves through a model mouth. Set a transmission target, add errors and watch the search in your browser.">
+  <link rel="canonical" href="https://blackhole.kosarevsky.dev/autopilot/">
+  <meta name="theme-color" content="#0c211e">
+  <meta property="og:title" content="Resonance Autopilot · Axiom Spacetime">
+  <meta property="og:description" content="How smooth can the control be while meeting a target across the chosen band?">
+  <meta property="og:url" content="https://blackhole.kosarevsky.dev/autopilot/">
+  <meta property="og:image" content="https://blackhole.kosarevsky.dev/social.svg">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="stylesheet" href="../designer/designer.css">
+  <link rel="stylesheet" href="autopilot.css">
+  <link rel="stylesheet" href="strings.css">
+  <script defer src="../designer/kernel.js"></script>
+  <script defer src="../designer/solver.js"></script>
+  <script defer src="string-solver.js"></script>
+  <script defer src="strings.js"></script>
+  <script defer src="autopilot.js"></script>
+</head>
+<body>
+<a class="skip" href="#studio">Skip to controls</a>
+<nav class="wrap" aria-label="Main">
+  <a href="../" class="brand"><svg viewBox="0 0 36 36" width="33" height="33" fill="none" stroke="#abe8ce" stroke-width="1.6" aria-hidden="true"><path d="M4 29 18 5l14 24M9 23h18M18 5v26"/><ellipse cx="18" cy="22" rx="15" ry="5"/></svg>AXIOM <span>SPACETIME</span></a>
+  <div class="links"><a href="../designer/">Designer</a><a href="#strings">Strings</a><a href="#data">Code &amp; data ↓</a></div>
+</nav>
+<main>
+<div class="wrap">
+  <header>
+    <div><p class="tag">Spectral experiments &nbsp; / &nbsp; 05</p>
+      <h1>Resonance <em>Autopilot</em></h1></div>
+    <p>Choose how much of the wave must get through. Search for a smoother profile that still meets your target when the settings drift.</p>
+  </header>
+  <noscript><p class="notice">Enable JavaScript to run the search, or <a href="experiment.zip">download the experiment</a>.</p></noscript>
+  <p class="notice" id="notice" role="alert" hidden></p>
+  <section id="studio" aria-label="Automatic resonance design" tabindex="-1">
+    <form id="setup">
+      <div class="head">
+        <h2>Set the goal</h2>
+        <button type="button" id="reset" disabled>Reset</button>
+      </div>
+      <fieldset id="settings" disabled>
+        <legend>Search settings</legend>
+        <div class="band">
+          <div class="pair">
+            <label>From k<select id="lo"></select></label>
+            <label>To k<select id="hi"></select></label>
+          </div>
+          <span class="small" id="sampleCount">71 frequencies · Δk = 0.002</span>
+        </div>
+        <div class="setting">
+          <div class="row"><label for="target">Minimum transmission</label><output id="goal" for="target">99.00%</output></div>
+          <input id="target" type="range" min="96" max="99.99" step="0.01" value="99">
+          <div class="row ends" aria-hidden="true"><span>96%</span><span>99.99%</span></div>
+        </div>
+        <div class="setting">
+          <div class="row"><label for="tol">Point error</label><output id="error" for="tol">±0.010</output></div>
+          <input id="tol" type="range" min="0" max="0.03" step="0.005" value="0.01" aria-describedby="testPlan">
+          <div class="row ends" aria-hidden="true"><span>Off</span><span>±0.030</span></div>
+        </div>
+      </fieldset>
+      <div class="runBox">
+        <p class="small" id="testPlan">Test both error signs at each of the eight points: 256 combinations.</p>
+        <button type="submit" id="run" class="primary" disabled><span id="runLabel">Run search</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12M9 3l5 5-5 5"/></svg></button>
+        <button id="stop" type="button" hidden>Stop search <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="4" width="8" height="8"/></svg></button>
+      </div>
+    </form>
+    <div class="results">
+      <div id="metrics">
+        <div><span class="tag">Nominal minimum</span><strong id="nominal">—</strong></div>
+        <div><span class="tag" id="stressLabel">With errors</span><strong id="stressed">—</strong></div>
+        <div><span class="tag">Slope cost</span><strong id="effort">—</strong></div>
+      </div>
+      <div class="plots">
+        <figure>
+          <div class="head"><h2>Control profile</h2><span class="tag">g / s<sub>★</sub></span></div>
+          <div class="legend"><span class="line">Current</span><span class="line previous">Broadband</span></div>
+          <svg class="chart" id="profile" role="img" aria-label="Normalized profile at positions from minus 20 to 20">
+            <defs><linearGradient id="wash" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#98f6c0" stop-opacity=".26"/><stop offset="1" stop-color="#98f6c0" stop-opacity=".01"/></linearGradient></defs>
+            <g id="profileAxes"></g>
+            <path fill="url(#wash)" id="fill"/>
+            <path class="stroke previous" id="originalShape"/>
+            <path class="stroke" id="shape"/>
+            <g id="knots"></g>
+          </svg>
+          <figcaption id="profileCaption">The Broadband design is the reference profile.</figcaption>
+        </figure>
+        <figure id="second">
+          <div class="head"><h2>Transmission</h2><span class="tag">T<sub>nn</sub> / %</span></div>
+          <div class="legend"><span class="line">Nominal</span><span class="line gold" id="stressLegend" hidden>Worst</span><span class="line target">Target</span></div>
+          <svg class="chart" id="spectrum" role="img" aria-label="Neutral transmission across the selected frequency band">
+            <g id="spectrumAxes"></g>
+            <path id="threshold"/>
+            <path id="range"/>
+            <path class="stroke" id="nominalLine"/>
+            <path class="stroke" id="stressLine"/>
+            <path id="diamond" d="M0 -5 5 0 0 5 -5 0 Z"/>
+          </svg>
+          <figcaption id="spectrumCaption">The diamond marks the weakest frequency.</figcaption>
+        </figure>
+      </div>
+      <div class="feedback">
+        <div class="row"><span class="badge" id="badge">Preview</span><span class="small" id="count"></span></div>
+        <progress id="progress" aria-label="Search progress" max="1" value="0" hidden></progress>
+        <p id="message" role="status">Run the search to test a new profile.</p>
+      </div>
+      <div class="save">
+        <a class="button" id="inspect" href="../designer/">Open in Designer <span aria-hidden="true">↗</span></a>
+        <button id="export" type="button" disabled>Export CSV <span aria-hidden="true">↓</span></button>
+      </div>
+    </div>
+  </section>
+  <div class="note">
+    <p><strong>Try this.</strong> Run the same search twice, first with the point error off, then with ±0.010. Compare the slope costs below.</p>
+    <p>Each minimum is over sampled frequencies. Checking all 256 signs does not rule out a worse result at intermediate settings or between frequencies.</p>
+  </div>
+</div>
+<div class="paper">
+  <section class="wrap" id="history" aria-labelledby="historyTitle">
+    <div class="tag">Run history &nbsp; / &nbsp; This session</div>
+    <h2 id="historyTitle">How smooth <em>is enough?</em></h2>
+    <p class="intro">The search tries to reduce the integral of the squared slope, ∫(g′)² dx, while meeting your target. A lower cost means less variation in the profile. It does not measure physical energy.</p>
+    <div class="empty" id="empty">Complete a search to compare up to five recent results here.</div>
+    <div id="saved" hidden>
+      <table>
+        <caption>Lowest transmission includes all tested errors. Choose a run to restore its settings and charts.</caption>
+        <thead><tr><th scope="col">Run</th><th scope="col">Band k</th><th scope="col">Target</th><th scope="col">Error</th><th scope="col">Lowest</th><th scope="col">Cost</th><th scope="col">Result</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+<section class="wrap stringLab" id="strings" aria-labelledby="chainTitle">
+  <div class="tag">The passive analogue &nbsp; / &nbsp; 03 strings · 483 masses</div>
+  <div class="chainIntro">
+    <h2 id="chainTitle">One wave, <em>three strings.</em></h2>
+    <p>The same equation can be written as three strings joined by springs. Change the frequency to see them move together or fall out of step. Each search updates the strings.</p>
+  </div>
+  <div class="chainBox">
+    <div class="chainToolbar">
+      <label for="chainK">Frequency <output id="chainLabel" for="chainK">k = 0.120</output></label>
+      <input type="range" id="chainK" min="0" max="70" step="1" value="55" aria-label="String frequency index" />
+      <button type="button" id="chainMotion">Pause motion</button>
+    </div>
+    <canvas id="chainPlot" width="1000" height="300" role="img" aria-label="Oscillations of three strings linked by positive springs at the selected frequency"></canvas>
+    <div class="chainStats">
+      <div><span class="tag">String model</span><strong id="chainValue">—</strong></div>
+      <div><span class="tag">Master equation</span><strong id="fieldValue">—</strong></div>
+      <div><span class="tag">Gap · fraction</span><strong id="chainDiff">—</strong></div>
+      <div><span class="tag">End weight ratio</span><strong id="chainRatio">—</strong></div>
+    </div>
+  </div>
+  <div class="chainNotes">
+    <p id="chainHelp">Each curve shows the calculated displacement at one phase of a steady wave, on a shared amplitude scale. The playback speed is illustrative. Larger dots indicate greater mass per length. Only some springs and masses are drawn.</p>
+    <p>The comparison uses the nominal profile at one frequency. The chain has 160 segments per string and shares its exterior boundary conditions with the master equation. These are two calculations, not hardware measurements. <button type="button" id="chainExport">Export string data ↓</button></p>
+  </div>
+</section>
+<section class="wrap resources" id="data">
+  <div class="copy">
+    <div class="tag">Methods &amp; data</div>
+    <h2>What can we control?</h2>
+    <p>In <a href="../designer/">Resonance Designer</a> you move eight points by hand. Here the search moves them for you. Each point sets the height of a smooth function at a fixed position. Changes to the wave equation stay within |x − 1| ≤ 20.</p>
+    <p>The model tracks three coupled fields at one extremal mouth, with ℓ = 2 and M = 100. Transmission is the share of incoming neutral flux that leaves in the neutral channel. Other outgoing channels and reflections both reduce the score.</p>
+    <p><strong>What worked.</strong> In the separate 561-frequency study, a smoother design reduced the squared slope integral by 85.4% relative to Broadband. Its smallest transmission over 256 signed point errors of ±0.01 was 99.0099%, compared with 99.5960% for Broadband. Smoothness costs some margin.</p>
+    <p><strong>What failed.</strong> Errors in individual masses, tensions and springs are different from errors in the eight control points. At ±2% component variation, one of 64 simulated chains fell below the 99% target.</p>
+    <p class="small">AI-assisted research draft pending independent review. The computation does not establish a globally optimal profile, physical traversability or quantum information transfer.</p>
+  </div>
+  <div class="actions">
+    <a class="button primary" href="experiment.zip" download>Download experiment <span>↓</span></a>
+    <a class="button" href="https://github.com/agent-axiom/blackhole/blob/main/site/autopilot/METHODS.md">Read the methods <span>↗</span></a>
+    <a class="button" href="https://github.com/agent-axiom/blackhole/blob/main/site/autopilot/PHYSICS.md">Physical constraints <span>↗</span></a>
+  </div>
+</section>
+</main>
+<footer class="wrap"><span>© 2027 Dmitry Kosarevsky</span><a href="../">← Axiom Spacetime</a></footer>
+</body>
+</html>

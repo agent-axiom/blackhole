@@ -1,0 +1,35 @@
+.stringLab{padding:74px 0 65px;border-bottom:1px solid var(--rule)}
+.chainIntro,.chainNotes{display:grid;grid-template-columns:1fr .86fr;gap:5%;align-items:start;color:var(--muted)}
+.chainIntro{margin:15px auto 30px;align-items:center}
+.chainIntro h2{color:var(--paper)}
+.chainIntro em{color:var(--mint)}
+.chainBox{background:#081c19;border:1px solid var(--rule);border-radius:15px;overflow:hidden}
+.chainToolbar{display:flex;gap:30px;align-items:center;padding:15px clamp(16px,3vw,32px);border-bottom:1px solid var(--rule)}
+.chainToolbar label,.chainToolbar button{white-space:nowrap}
+.chainToolbar output{color:var(--mint);margin-left:12px}
+.chainToolbar button{min-width:125px}
+#chainPlot{display:block;width:100%;height:clamp(270px,25vw,340px);background:radial-gradient(ellipse at 50% 50%, #153e34a3, transparent 78%)}
+.chainStats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--rule)}
+.chainStats>div{padding:18px clamp(14px,2vw,28px)}
+.chainStats>div+div{border-left:1px solid var(--rule)}
+.chainStats strong{display:block;color:var(--mint);font:400 clamp(27px,2.6vw,36px)/1.25 var(--serif);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.chainStats .tag{font-size:11px}
+.chainNotes{font-size:14px;margin-top:20px}
+#chainExport{display:flex;margin-top:14px;color:var(--mint)}
+@media(max-width:825px){
+ .chainIntro,.chainNotes{grid-template-columns:1fr;gap:14px}
+ .chainStats{grid-template-columns:repeat(2,1fr)}
+ .chainStats>div:nth-child(odd){border-left:none}
+ .chainStats>div:nth-child(n+3){border-top:1px solid var(--rule)}
+ .chainStats>div{padding-block:12px}
+ .stringLab{padding:45px 0}
+ .chainToolbar{display:grid;grid-template-columns:1fr auto;gap:3px 10px}
+ .chainToolbar input{grid-row:2;grid-column:1/-1}
+ .chainToolbar button{min-width:0;padding:6px 8px;font-size:12px}
+}
+@media(max-width:465px){
+ .chainStats .tag,.chainToolbar label,.chainToolbar output{font-size:10px;letter-spacing:0}
+ .chainToolbar output{margin-left:3px}
+ .chainStats strong{font-size:23px}
+ .chainStats>div{padding:10px}
+}

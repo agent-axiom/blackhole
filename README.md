@@ -9,6 +9,12 @@ Source for the **Axiom Spacetime** research microsite: an animated introduction,
 
 This public repository contains the website and selected frozen research artifacts. The original [research repository](https://github.com/agent-axiom/teleport-research) remains private. Publishing this site does not publish that repository or its full development history.
 
+## Resonance Autopilot · 1 January 2027
+
+[Search](https://blackhole.kosarevsky.dev/autopilot/) · [Three strings](https://blackhole.kosarevsky.dev/autopilot/#strings) · [Methods](site/autopilot/METHODS.md) · [Derivation](site/autopilot/PHYSICS.md) · [Numerical experiment](https://blackhole.kosarevsky.dev/autopilot/experiment.zip)
+
+Search for a low-slope profile under frequency and error constraints. Compare the three-field interior with a positive mass-and-spring discretization, view its harmonic motion and export the response. The offline study tests every signed error combination at 561 frequencies and separately varies masses, tensions and spring constants. These are sampled model results.
+
 ## Resonance Designer · 1 January 2027
 
 [Interactive designer](https://blackhole.kosarevsky.dev/designer/) · [Methods](site/designer/METHODS.md) · [Code & measurements](https://blackhole.kosarevsky.dev/designer/experiment.zip)
