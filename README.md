@@ -9,6 +9,12 @@ Source for the **Axiom Spacetime** research microsite: an animated introduction,
 
 This public repository contains the website and selected frozen research artifacts. The original [research repository](https://github.com/agent-axiom/teleport-research) remains private. Publishing this site does not publish that repository or its full development history.
 
+## Resonance Designer · 1 January 2027
+
+[Interactive designer](https://blackhole.kosarevsky.dev/designer/) · [Methods](site/designer/METHODS.md) · [Code & measurements](https://blackhole.kosarevsky.dev/designer/experiment.zip)
+
+Edit eight knots of a single local control. The browser solves the three-channel interior problem on 71 frequencies with cached exterior maps. Compare a threshold step, a matched broadband profile and a free-endpoint broadband profile; share a design by URL or export a CSV. The archive includes a separate 561-frequency validation grid, parameter perturbations and a second solver. All figures refer to sampled classical transmission.
+
 ## Resonance Lab · 31 December 2026
 
 [Interactive laboratory](https://blackhole.kosarevsky.dev/resonance/) · [Model & reproduction](site/resonance/METHODS.md) · [Download](https://blackhole.kosarevsky.dev/resonance/experiment.zip)

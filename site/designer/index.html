@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resonance Designer · Axiom Spacetime</title>
+  <meta name="description" content="Draw one control profile and compute the neutral transmission of a three-field wave across a frequency band. Find the weakest frequency and compare designs.">
+  <link rel="canonical" href="https://blackhole.kosarevsky.dev/designer/">
+  <meta name="theme-color" content="#0c211e">
+  <meta property="og:title" content="Resonance Designer · Axiom Spacetime">
+  <meta property="og:description" content="One profile for a whole band. Can you keep every tested frequency above 99%?">
+  <meta property="og:url" content="https://blackhole.kosarevsky.dev/designer/">
+  <meta property="og:image" content="https://blackhole.kosarevsky.dev/social.svg">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="stylesheet" href="designer.css">
+  <script defer src="kernel.js"></script>
+  <script defer src="solver.js"></script>
+  <script defer src="designer.js"></script>
+</head>
+<body>
+<a class="skip" href="#studio">Skip to designer</a>
+<nav class="wrap" aria-label="Main">
+  <a href="../" class="brand"><svg viewBox="0 0 36 36" width="33" height="33" fill="none" stroke="#abe8ce" stroke-width="1.6" aria-hidden="true"><path d="M4 29 18 5l14 24M9 23h18M18 5v26"/><ellipse cx="18" cy="22" rx="15" ry="5"/></svg>AXIOM <span>SPACETIME</span></a>
+  <div class="links"><a href="../resonance/">Resonance Lab</a><a href="#compare">Compare</a><a href="#data">Code &amp; data ↓</a></div>
+</nav>
+<main>
+<div class="wrap">
+  <header>
+    <div><p class="tag">Spectral experiments &nbsp; / &nbsp; 04</p>
+      <h1>Resonance <em>Designer</em></h1></div>
+    <p>Draw one profile for an entire band. Can you keep the transmission above 99% at every tested frequency?</p>
+  </header>
+  <noscript><p class="notice">Enable JavaScript to edit the profile, or <a href="experiment.zip">download the numerical experiment</a>.</p></noscript>
+  <p id="notice" role="alert" class="notice" hidden>The calculation could not load. Reload the page or <a href="experiment.zip">download the experiment</a>.</p>
+  <section id="studio" aria-label="Broadband transmission designer">
+    <div class="toolbar">
+      <div class="presets" role="group" aria-label="Choose a starting profile">
+        <button type="button" data-start="best" aria-pressed="true">Broadband</button>
+        <button type="button" data-start="locked" aria-pressed="false">Matched band</button>
+        <button type="button" data-start="simple" aria-pressed="false">Simple</button>
+        <button type="button" data-start="bare" aria-pressed="false">No control</button>
+      </div>
+      <div class="tools">
+        <button type="button" id="undo" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 3 3 8l5 5M3 8h8.5c4 0 6 2 6 6v2"/></svg>Undo</button>
+        <button type="button" id="reset" title="Restore the broadband preset"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 2v5H8M3 7a7.3 7.3 0 1 1 .5 7"/></svg>Reset</button>
+      </div>
+    </div>
+    <div id="metrics" aria-live="polite" aria-atomic="true">
+      <div><span class="tag">Minimum sampled</span><strong id="minimum">—</strong></div>
+      <div><span class="tag">Weakest frequency</span><strong id="worst">—</strong></div>
+      <div><span class="tag">Above 99%</span><strong id="hits">—</strong></div>
+      <div><span class="tag">Minimum vs. baseline</span><strong id="gain">—</strong></div>
+    </div>
+    <div class="plots">
+      <figure>
+        <div class="head"><h2>Draw the profile</h2><span class="tag" id="profileLabel">Broadband</span></div>
+        <div class="legend"><span class="line">g / s<sub>★</sub></span><span class="muted">Position x − 1</span></div>
+        <svg id="editor" class="chart" role="group" aria-label="Profile with eight editable heights" aria-describedby="gesture">
+          <defs><linearGradient id="wash" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#98f1c7" stop-opacity=".26"/><stop offset="1" stop-color="#98f1c7" stop-opacity=".015"/></linearGradient></defs>
+          <g id="editGrid"></g><path id="fill" fill="url(#wash)"/><path id="shape" class="stroke"/>
+          <rect id="anchor" width="6" height="6" fill="#abc6bb"/>
+          <g id="handles"><circle id="ring" class="focusRing" r="13"/></g>
+        </svg>
+        <div class="controls">
+          <label for="point">x − 1</label><select id="point" aria-label="Position of selected point"></select>
+          <label for="height">Height</label>
+          <div class="stepper">
+            <button type="button" id="down" aria-label="Lower selected point by 0.01">−</button>
+            <input id="height" type="number" step="any" min="-0.5" max="1.5" inputmode="decimal" aria-label="Height in matching units">
+            <button type="button" id="up" aria-label="Raise selected point by 0.01">+</button>
+          </div>
+        </div>
+        <figcaption id="gesture">Drag a dot, draw across the grid, or type a height. The left end is fixed. Arrow keys move a focused dot.</figcaption>
+      </figure>
+      <figure id="second">
+        <div class="head"><h2>Read the spectrum</h2><button type="button" id="zoom" aria-pressed="false">Zoom 98–100%</button></div>
+        <div class="legend"><span class="line">Current</span><span class="line gold">Baseline</span><span class="line target">99% target</span></div>
+        <svg id="spectrum" class="chart" role="img" aria-label="Neutral transmission as a percentage against dimensionless frequency">
+          <defs><clipPath id="window"><rect id="clip"/></clipPath></defs>
+          <g id="spectrumGrid"></g>
+          <g clip-path="url(#window)">
+            <path id="original" class="stroke"/>
+            <path id="response" class="stroke"/>
+            <path id="probeLine"/>
+          </g>
+          <g id="worstMark"></g><g id="pick"></g>
+        </svg>
+        <div class="read">
+          <div class="lineItems"><label for="probe">k <output id="freq"></output></label><span id="current"></span><span class="gold" id="reference"></span></div>
+          <div class="lineItems"><input type="range" min="0" max="1" value="0" step="1" id="probe" aria-label="Probe frequency"><button type="button" id="jump">Jump to minimum</button></div>
+        </div>
+        <figcaption id="zoomNote">Move the cursor or the slider to inspect a frequency.</figcaption>
+      </figure>
+    </div>
+    <div class="save">
+      <p id="summary">Computing the sampled spectrum…</p>
+      <div class="tools">
+        <button type="button" id="share">Copy design link</button>
+        <button type="button" id="csv">Export CSV <span aria-hidden="true">↓</span></button>
+      </div>
+    </div>
+    <div id="manual" hidden><label for="url">Copy this link to reopen the design:</label> <input type="text" id="url" readonly></div>
+  </section>
+  <div class="note"><p><strong>Try this.</strong> Move the middle point slightly and watch the weakest frequency shift. Then compare the curve with <em>No control</em>.</p>
+    <p>The spectrum shows neutral transmission T<sub>nn</sub> versus dimensionless frequency k in a classical wave model. A dip between samples could go undetected.</p></div>
+</div>
+<div class="paper">
+  <section class="wrap" id="compare">
+    <div class="tag">Across the band &nbsp; / &nbsp; 0.01 ≤ k ≤ 0.15</div>
+    <h2>What gets through <em>at the weakest point?</em></h2>
+    <div class="columns">
+      <div class="copy">
+        <p>In <a href="../resonance/">Resonance Lab</a>, a pulse can transmit most of its energy even when some frequencies pass poorly. Here a single weak frequency lowers the entire score.</p>
+        <p>Each row uses one fixed profile. The gain above compares its minimum to the uncontrolled minimum in percentage points. The weakest frequency can differ between rows.</p>
+        <p><strong>Finer grid.</strong> In a separate check on 561 frequencies, the Broadband preset reached its minimum of 99.7531% at k = 0.131. The uncontrolled minimum was 90.6724%. <a href="experiment.zip" download>Get the data and code</a>.</p>
+        <p><strong>Matched band</strong> holds the right endpoint at 1 during optimization. This gives exact matching as k → 0. Its finer-grid minimum was 99.7423%, only 0.011 percentage points below Broadband.</p>
+      </div>
+      <table>
+        <caption id="count">Neutral transmission on the preview grid</caption>
+        <thead><tr><th scope="col">Profile</th><th scope="col">Minimum</th><th scope="col">At k</th><th scope="col">&gt; 99%</th></tr></thead>
+        <tbody id="comparison"></tbody>
+      </table>
+    </div>
+    <details>
+      <summary>Inspect all sampled frequencies</summary>
+      <div><table><caption>Transmitted neutral flux as a percentage of the incident flux. The shaded row marks the current minimum. Choose Matched band above to read its values in the Current column.</caption>
+        <thead><tr><th scope="col">k</th><th scope="col">No control</th><th scope="col">Simple</th><th scope="col">Broadband</th><th scope="col">Current</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table></div>
+    </details>
+  </section>
+</div>
+<section class="wrap resources" id="data">
+  <div class="copy">
+    <div class="tag">Methods &amp; data</div>
+    <h2>What is being shaped?</h2>
+    <p>The editor sets a smooth function g in units of the matching strength s<sub>★</sub>. Its derivative changes the wave equation only within |x − 1| ≤ 20. The model describes three coupled fields at one extremal mouth, with ℓ = 2 and M = 100.</p>
+    <p>The Simple preset samples the matched step from Resonance Lab at the same nine positions. Its right endpoint is 1, which gives perfect transmission in the limit k → 0. Broadband trades some of that limiting transmission for a higher minimum inside the band.</p>
+    <p>Replacing Q by Q − g′I preserves the nonnegative form of the operator. This property keeps negative modes out of the model. It does not guarantee high transmission.</p>
+    <p><strong>Try an error in every setting.</strong> We shifted all eight Broadband points by ±0.01 and tested every combination of signs. <a href="./?p=0.0194,0.2207,0.0877,0.7293,0.8263,0.8202,0.9757,0.7854#studio">Load the weakest of the 256 cases</a>. Its minimum on the finer grid was 99.5960%. Untested errors can behave differently.</p>
+    <p class="small">This is an AI-assisted research draft awaiting independent review. The calculation does not establish a physical control mechanism, traversability or quantum information transfer.</p>
+  </div>
+  <div class="actions">
+    <a class="button primary" href="experiment.zip" download>Download experiment <span aria-hidden="true">↓</span></a>
+    <a class="button" href="https://github.com/agent-axiom/blackhole/blob/main/site/designer/METHODS.md">Read the methods <span aria-hidden="true">↗</span></a>
+    <a class="button" href="../resonance/">Back to Resonance Lab <span aria-hidden="true">→</span></a>
+  </div>
+</section>
+</main>
+<footer class="wrap"><span>© 2027 Dmitry Kosarevsky</span><a href="../">← Axiom Spacetime</a></footer>
+</body>
+</html>
